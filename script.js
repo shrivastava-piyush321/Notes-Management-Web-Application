@@ -1,5 +1,3 @@
-
-
 const noteInput = document.getElementById("noteInput");
 const addNoteBtn = document.getElementById("addNoteBtn");
 const notesContainer = document.getElementById("notesContainer");
@@ -7,23 +5,22 @@ const errorMsg = document.getElementById("errorMsg");
 
 let notes = JSON.parse(localStorage.getItem("notes")) || [];
 
-/* Display notes on page load */
+/* Load Notes */
 document.addEventListener("DOMContentLoaded", displayNotes);
 
 /* Add Note */
 addNoteBtn.addEventListener("click", () => {
-  const noteText = noteInput.value.trim();
+  const text = noteInput.value.trim();
 
-  if (noteText === "") {
-    errorMsg.classList.remove("hidden");
+  if (text === "") {
+    errorMsg.style.display = "block";
     return;
   }
 
-  errorMsg.classList.add("hidden");
+  errorMsg.style.display = "none";
 
-  notes.push(noteText);
+  notes.push(text);
   localStorage.setItem("notes", JSON.stringify(notes));
-
   noteInput.value = "";
   displayNotes();
 });
@@ -33,27 +30,18 @@ function displayNotes() {
   notesContainer.innerHTML = "";
 
   notes.forEach((note, index) => {
-    const noteCard = document.createElement("div");
-    noteCard.className =
-      "bg-gray-50 p-4 rounded shadow flex flex-col justify-between";
+    const card = document.createElement("div");
+    card.className = "note-card";
 
-    noteCard.innerHTML = `
-      <p class="mb-3 break-words">${note}</p>
-      <div class="flex justify-end gap-2">
-        <button 
-          onclick="editNote(${index})"
-          class="bg-yellow-400 px-3 py-1 text-sm rounded hover:bg-yellow-500">
-          Edit
-        </button>
-        <button 
-          onclick="deleteNote(${index})"
-          class="bg-red-500 px-3 py-1 text-sm text-white rounded hover:bg-red-600">
-          Delete
-        </button>
+    card.innerHTML = `
+      <p>${note}</p>
+      <div class="card-buttons">
+        <button class="edit-btn" onclick="editNote(${index})">Edit</button>
+        <button class="delete-btn" onclick="deleteNote(${index})">Delete</button>
       </div>
     `;
 
-    notesContainer.appendChild(noteCard);
+    notesContainer.appendChild(card);
   });
 }
 
@@ -66,16 +54,16 @@ function deleteNote(index) {
 
 /* Edit Note */
 function editNote(index) {
-  const updatedNote = prompt("Edit your note:", notes[index]);
+  const updated = prompt("Edit your note:", notes[index]);
 
-  if (updatedNote === null) return;
+  if (updated === null) return;
 
-  if (updatedNote.trim() === "") {
+  if (updated.trim() === "") {
     alert("Note cannot be empty!");
     return;
   }
 
-  notes[index] = updatedNote.trim();
+  notes[index] = updated.trim();
   localStorage.setItem("notes", JSON.stringify(notes));
   displayNotes();
 }
